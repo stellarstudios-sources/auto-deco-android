@@ -10,6 +10,7 @@ add_library(${PROJECT_NAME} SHARED src/main.cpp)
 if (NOT DEFINED ENV{GEODE_SDK})
     message(FATAL_ERROR "Set the GEODE_SDK environment variable first")
 endif()
+set(CPM_fmt_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/../fmt" CACHE PATH "Local fmt source" FORCE)
 add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 
 # QuickJS runs engine.js, the theme engine taken from the HTML app. Pin a tag you have checked.
