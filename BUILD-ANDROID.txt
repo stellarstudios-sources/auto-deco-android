@@ -1,0 +1,18 @@
+AUTO DECO — ANDROID BUILD
+
+This project is not precompiled. The included GitHub Actions workflow builds it
+for Android 64-bit using the Geode SDK version declared in mod.json.
+
+1. Create a GitHub repository and upload the contents of this ZIP.
+2. Open the repository's Actions tab.
+3. Select "Build Auto Deco (Android 64-bit)" and run the workflow, or push to main.
+4. If the build succeeds, open the completed workflow run and download the
+   "Auto-Deco-Android64" artifact. It contains the .geode package.
+5. Install the .geode package using Geode's normal mod installation process.
+
+If the build fails, open the workflow run and copy the first actual compiler or
+CMake error. The source README notes that this code has not yet been compiled,
+so API/dependency fixes may still be needed.
+
+For 32-bit Android, change target: Android64 to target: Android32 in
+.github/workflows/build-android.yml.

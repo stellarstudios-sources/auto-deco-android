@@ -1,0 +1,10 @@
+{
+  "geode": "4.0.0",
+  "gd": { "win": "2.2081", "android": "2.2081", "mac": "2.2081", "ios": "2.2081" },
+  "id": "cyprus.autodeco",
+  "name": "Auto Deco",
+  "version": "v2.0.0",
+  "developer": "Cyprus",
+  "description": "Decorates the level you are editing with a theme, in place. Pick a theme, preview it, press Apply.",
+  "tags": ["editor", "utility"]
+}
