@@ -1,0 +1,10 @@
+const NEWT=["Aurora","Samurai","Toybox","Haunted","Mecha","Spectrum","Monsoon"],OLD=["Holographic","Biohazard","Abyssal","Celestia","Bloodthorn","Vaporwave","Crystallize","Rustcore","Liminal","Neon District","Mycelium","Pureform","Obsidian","Nebulon","Art Deco","Corrupted","Chronos","Infernal Forge","Sugar Rush","Fracture"];
+const GLOW={on:true,int:60,rs:0,rc:0},PRE={Calm:{iv:600,fi:.2,ho:.1,fo:.9},Beat:{iv:240,fi:.03,ho:.06,fo:.3},Strobe:{iv:120,fi:.02,ho:.02,fo:.1},Wave:{iv:360,fi:.15,ho:.05,fo:.5,two:1},Slow:{iv:900,fi:.5,ho:.3,fo:1.5},Off:null};
+let INT=50,BOOST=35,SEED=1,SCENE="blocks",CMP=false,themeB=0;
+const MG={on:false,mode:"blend",slots:[-1,-1,-1,-1,-1],wts:[50,50,50,50,50],secs:[{s:0,w:.5},{s:1,w:.5}],bw:2,bgf:false};
+const outW=(w,cx,cy)=>cx<w[0]||cx>w[1]||cy<w[2]||cy>w[3]||(w[4]&&!w[4](cx,cy));
+const GK=Symbol("g");let GRP="base",BL=[0,0,0,0,0],BOP=70,GBL=true,ELAY=0;
+const LAYG=[["base","Block fill"],["shade","Shading and depth"],["edge","Edges and seams"],["glow","Glow lighting"],["detail","Theme details"],["haz","Spikes, slopes, saws"],["bg","Custom background"]],LAY={};LAYG.forEach(g=>LAY[g[0]]={on:true,z:null,o:0});
+const tagged=()=>{const a=[],p=a.push.bind(a);a.push=(...x)=>{x.forEach(o=>o[GK]=GRP);return p(...x)};return a};
+const BGK={};[["planet","Neon,Space,Purple,Holographic,Celestia,Nebulon,Spectrum,Pureform"],["city","Modern,Techno,Cyberpunk,Liminal,Neon District,Art Deco"],["sun","Sunset,Desert,Vaporwave,Samurai"],["waves","Ocean,Lagoon,Abyssal,Monsoon"],["forest","Forest,Toxic,Mycelium,Biohazard"],["peaks","Ice,Crystal,Crystallize,Fracture,Aurora"],["fire","Hell,Lava,Acheron,Clubstep,Blood,Nine Circles,Crimson Rings,Bloodthorn,Infernal Forge"],["gothic","Null,Gothic,Obsidian,Haunted"],["pixel","Pixel Art,Retro Terminal,ReTraY,Corrupted"],["soft","Femboy Circles,Candy,Sakura,Acu,Minimal,Sugar Rush,Toybox"],["gears","Industrial,Steampunk,Rustcore,Chronos,Mecha"]].forEach(([k,v])=>v.split(",").forEach(n=>BGK[n]=k));
+let BGON=true,BGD=60;
