@@ -1,0 +1,22 @@
+
+name: Extract Auto Deco Source
+
+'on':
+  workflow_dispatch:
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract ZIP
+        run: |
+          unzip -o AutoDeco-Source.zip -d extracted
+          find extracted -maxdepth 3 -type f
+
+      - name: Save extracted project
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: Extract Auto Deco source
