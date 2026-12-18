@@ -668,12 +668,8 @@ class $modify(AutoDecoUI, EditorUI) {
 
         menu->addChild(btn);
 
-        // Attach to the running editor scene, above editor controls.
-        auto scene = CCDirector::get()->getRunningScene();
-        if (scene)
-            scene->addChild(menu, 9999);
-        else
-            this->addChild(menu, 100);
+        // Attach to the actual editor UI, not the temporary scene.
+        this->addChild(menu, 9999);
 
         return true;
     }
