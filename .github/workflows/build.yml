@@ -1,3 +1,4 @@
+
 name: Build Auto Deco
 
 'on':
@@ -9,15 +10,10 @@ name: Build Auto Deco
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      CPM_fmt_SOURCE: "${{ '${{ github.workspace }}' }}/fmt"
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Get compatible fmt
-        run: git clone --depth 1 --branch 11.2.0 https://github.com/fmtlib/fmt.git fmt
 
       - name: Build Android Geode mod
         uses: geode-sdk/build-geode-mod@main
