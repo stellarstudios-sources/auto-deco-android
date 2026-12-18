@@ -13,7 +13,7 @@ jobs:
 
       - name: Extract ZIP
         run: |
-          unzip -o AutoDeco-Source.zip -d extracted
+          unzip -o Autodecosource.zip -d extracted
           find extracted -maxdepth 3 -type f
 
       - name: Save extracted project
