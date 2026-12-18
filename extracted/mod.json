@@ -13,3 +13,9 @@
   "description": "Decorates the level you are editing with a theme, in place. Pick a theme, preview it, press Apply.",
   "tags": ["editor", "utility"]
 }
+,
+"resources": {
+  "files": [
+    "resources/engine.js"
+  ]
+}
