@@ -1,5 +1,5 @@
 
-// Auto Deco - Geode 6.1.0 compatible popup implementation
+// Auto Deco - Geode 6.1.0
 
 #include <Geode/Geode.hpp>
 #include <Geode/modify/EditorUI.hpp>
@@ -26,8 +26,6 @@ struct Opts {
 };
 
 static Opts g_opts;
-
-// ---------- JavaScript engine ----------
 
 class Engine {
     JSRuntime* m_rt = nullptr;
@@ -75,11 +73,8 @@ public:
         auto const& code = src.unwrap();
 
         JSValue v = JS_Eval(
-            m_ctx,
-            code.c_str(),
-            code.size(),
-            "engine.js",
-            JS_EVAL_TYPE_GLOBAL
+            m_ctx, code.c_str(), code.size(),
+            "engine.js", JS_EVAL_TYPE_GLOBAL
         );
 
         if (JS_IsException(v)) {
@@ -112,15 +107,13 @@ public:
         };
 
         JSValue r = JS_Call(m_ctx, f, ad, 2, args);
-
         std::string out;
 
         if (JS_IsException(r)) {
             JSValue e = JS_GetException(m_ctx);
             out = "ERR\n" + text(e);
             JS_FreeValue(m_ctx, e);
-        }
-        else {
+        } else {
             out = text(r);
         }
 
@@ -144,15 +137,12 @@ static ccColor4F hexColor(std::string const& h) {
     auto v = [&](int i) {
         return std::stoi(h.substr(i, 2), nullptr, 16) / 255.f;
     };
-
-    return { v(1), v(3), v(5), 1.f };
+    return {v(1), v(3), v(5), 1.f};
 }
 
 static std::vector<Theme>& themes() {
     static std::vector<Theme> list;
-
-    if (!list.empty())
-        return list;
+    if (!list.empty()) return list;
 
     std::istringstream in(Engine::get().call("themes"));
     std::string line;
@@ -165,8 +155,7 @@ static std::vector<Theme>& themes() {
         while (std::getline(ls, p, '|'))
             f.push_back(p);
 
-        if (f.size() < 6)
-            continue;
+        if (f.size() < 6) continue;
 
         Theme t;
         t.name = f[0];
@@ -180,23 +169,19 @@ static std::vector<Theme>& themes() {
     return list;
 }
 
-// ---------- Apply decoration ----------
-
 static void applyDeco(Opts const& o) {
     auto ui = EditorUI::get();
-    if (!ui)
-        return;
+    if (!ui) return;
 
     auto lel = ui->m_editorLayer;
-    if (!lel || !lel->m_level)
-        return;
+    if (!lel || !lel->m_level) return;
 
     std::string raw = lel->getLevelString();
 
     if (raw.rfind("H4sI", 0) == 0)
         raw = ZipUtils::decompressString(raw, false, 0);
 
-    file::writeString(
+    auto backup = file::writeString(
         Mod::get()->getSaveDir() / "last-level-backup.txt",
         raw
     );
@@ -228,8 +213,6 @@ static void applyDeco(Opts const& o) {
     );
 }
 
-// ---------- Popup ----------
-
 class DecoPopup : public Popup {
     Opts m_o;
     int m_page = 0;
@@ -250,11 +233,8 @@ class DecoPopup : public Popup {
     }
 
     void toggleRow(
-        char const* name,
-        bool v,
-        SEL_MenuHandler cb,
-        int tag,
-        float y
+        char const* name, bool v,
+        SEL_MenuHandler cb, int tag, float y
     ) {
         auto l = label(name, .4f);
         l->setAnchorPoint({0, .5f});
@@ -287,12 +267,8 @@ class DecoPopup : public Popup {
             auto b = CCMenuItemSpriteExtra::create(
                 ButtonSprite::create(
                     d < 0 ? "-" : "+",
-                    20,
-                    true,
-                    "bigFont.fnt",
-                    "GJ_button_04.png",
-                    20.f,
-                    .5f
+                    20, true, "bigFont.fnt",
+                    "GJ_button_04.png", 20.f, .5f
                 ),
                 this,
                 menu_selector(DecoPopup::onStep)
@@ -301,8 +277,7 @@ class DecoPopup : public Popup {
             b->setTag(tag * 10 + (d < 0 ? 0 : 1));
 
             m_buttonMenu->addChildAtPosition(
-                b,
-                Anchor::BottomLeft,
+                b, Anchor::BottomLeft,
                 {d < 0 ? 372.f : 424.f, y}
             );
         }
@@ -318,8 +293,7 @@ class DecoPopup : public Popup {
     int& stepVal(int tag) {
         return tag == 1 ? m_o.bgd :
                tag == 2 ? m_o.intensity :
-               tag == 3 ? m_o.boost :
-                          m_o.elay;
+               tag == 3 ? m_o.boost : m_o.elay;
     }
 
     void showVals() {
@@ -332,47 +306,39 @@ class DecoPopup : public Popup {
             n->removeFromParent();
 
         m_themeBtns.clear();
-
         auto& T = themes();
 
         for (int i = 0; i < PER; i++) {
             int idx = m_page * PER + i;
-
-            if (idx >= static_cast<int>(T.size()))
-                break;
+            if (idx >= static_cast<int>(T.size())) break;
 
             bool sel = idx == m_o.theme;
 
             auto spr = ButtonSprite::create(
-                T[idx].name.c_str(),
-                70,
-                true,
+                T[idx].name.c_str(), 70, true,
                 "bigFont.fnt",
                 sel ? "GJ_button_01.png" : "GJ_button_04.png",
-                22.f,
-                .4f
+                22.f, .4f
             );
 
             auto b = CCMenuItemSpriteExtra::create(
-                spr,
-                this,
+                spr, this,
                 menu_selector(DecoPopup::onTheme)
             );
 
             b->setTag(idx);
 
             m_buttonMenu->addChildAtPosition(
-                b,
-                Anchor::BottomLeft,
-                {52.f + (i % 3) * 76, 236.f - (i / 3) * 27}
+                b, Anchor::BottomLeft,
+                {52.f + (i % 3) * 76,
+                 236.f - (i / 3) * 27}
             );
 
             m_themeBtns.push_back(b);
         }
 
         int pages = std::max(
-            1,
-            static_cast<int>((T.size() + PER - 1) / PER)
+            1, static_cast<int>((T.size() + PER - 1) / PER)
         );
 
         m_pageLbl->setString(
@@ -387,8 +353,7 @@ class DecoPopup : public Popup {
 
     void onPage(CCObject* s) {
         int n = std::max(
-            1,
-            static_cast<int>((themes().size() + PER - 1) / PER)
+            1, static_cast<int>((themes().size() + PER - 1) / PER)
         );
 
         m_page = (
@@ -421,17 +386,14 @@ class DecoPopup : public Popup {
         int hi = id == 4 ? 5 : 100;
 
         stepVal(id) = std::clamp(
-            stepVal(id) + up * step,
-            lo,
-            hi
+            stepVal(id) + up * step, lo, hi
         );
 
         showVals();
     }
 
     void onPreview(CCObject*) {
-        if (!m_view)
-            return;
+        if (!m_view) return;
 
         m_view->clear();
 
@@ -449,9 +411,7 @@ class DecoPopup : public Popup {
 
         std::unordered_map<int, ccColor4F> col;
 
-        float k = .55f;
-        float ox = 6.f;
-        float oy = 4.f;
+        float k = .55f, ox = 6.f, oy = 4.f;
 
         while (std::getline(in, line)) {
             std::istringstream ls(line);
@@ -462,27 +422,17 @@ class DecoPopup : public Popup {
                 int ch;
                 float r, g, b, a;
                 ls >> ch >> r >> g >> b >> a;
-
-                col[ch] = {
-                    r / 255,
-                    g / 255,
-                    b / 255,
-                    a
-                };
-
+                col[ch] = {r / 255, g / 255, b / 255, a};
                 continue;
             }
 
             int id, ch;
             float x, y, sx, sy, rot;
-
             ls >> id >> x >> y >> sx >> sy >> rot >> ch;
 
             float w = 30 * sx * k;
             float h = 30 * sy * k;
-
-            if (w > 150 || h > 150)
-                continue;
+            if (w > 150 || h > 150) continue;
 
             CCPoint c = {
                 ox + (x + 20) * k,
@@ -499,8 +449,7 @@ class DecoPopup : public Popup {
             f.a *= .95f;
 
             float r = rot * M_PI / 180;
-            float cs = cosf(r);
-            float sn = sinf(r);
+            float cs = cosf(r), sn = sinf(r);
 
             auto P = [&](float px, float py) {
                 return CCPoint(
@@ -515,17 +464,14 @@ class DecoPopup : public Popup {
                     P(w / 2, -h / 2),
                     P(0, h / 2)
                 };
-
                 m_view->drawPolygon(v, 3, f, 0, f);
-            }
-            else {
+            } else {
                 CCPoint v[4] = {
                     P(-w / 2, -h / 2),
                     P(w / 2, -h / 2),
                     P(w / 2, h / 2),
                     P(-w / 2, h / 2)
                 };
-
                 m_view->drawPolygon(v, 4, f, 0, f);
             }
         }
@@ -544,11 +490,9 @@ class DecoPopup : public Popup {
         createQuickPopup(
             "Apply theme",
             "This rewrites the open level with the theme and reloads the editor.\nA backup is kept in the mod's save folder.",
-            "Cancel",
-            "Apply",
+            "Cancel", "Apply",
             [o](auto, bool yes) {
-                if (yes)
-                    applyDeco(o);
+                if (yes) applyDeco(o);
             }
         );
     }
@@ -556,7 +500,6 @@ class DecoPopup : public Popup {
 protected:
     bool setup() {
         m_o = g_opts;
-
         setTitle("Auto Deco");
 
         m_pageLbl = label("", .4f);
@@ -569,12 +512,8 @@ protected:
             auto b = CCMenuItemSpriteExtra::create(
                 ButtonSprite::create(
                     d < 0 ? "<" : ">",
-                    20,
-                    true,
-                    "bigFont.fnt",
-                    "GJ_button_04.png",
-                    20.f,
-                    .5f
+                    20, true, "bigFont.fnt",
+                    "GJ_button_04.png", 20.f, .5f
                 ),
                 this,
                 menu_selector(DecoPopup::onPage)
@@ -583,15 +522,13 @@ protected:
             b->setTag(d);
 
             m_buttonMenu->addChildAtPosition(
-                b,
-                Anchor::BottomLeft,
+                b, Anchor::BottomLeft,
                 {d < 0 ? 90.f : 170.f, 118.f}
             );
         }
 
         auto bg = CCScale9Sprite::create(
-            "square02b_001.png",
-            {0, 0, 80, 80}
+            "square02b_001.png", {0, 0, 80, 80}
         );
 
         bg->setContentSize({232, 104});
@@ -627,8 +564,7 @@ protected:
                 "Preview", 70, true, "goldFont.fnt",
                 "GJ_button_02.png", 24.f, .6f
             ),
-            this,
-            menu_selector(DecoPopup::onPreview)
+            this, menu_selector(DecoPopup::onPreview)
         );
 
         auto ap = CCMenuItemSpriteExtra::create(
@@ -636,8 +572,7 @@ protected:
                 "Apply", 70, true, "goldFont.fnt",
                 "GJ_button_01.png", 24.f, .6f
             ),
-            this,
-            menu_selector(DecoPopup::onApply)
+            this, menu_selector(DecoPopup::onApply)
         );
 
         m_buttonMenu->addChildAtPosition(
@@ -649,7 +584,6 @@ protected:
         );
 
         m_page = m_o.theme / PER;
-
         showThemes();
         showVals();
         onPreview(nullptr);
@@ -676,8 +610,13 @@ public:
 static CCNode* themeCircle() {
     auto& T = themes();
 
-    if (T.empty())
-        return CCNode::create();
+    // Always create a visible button, even if engine.js fails.
+    if (T.empty()) {
+        return ButtonSprite::create(
+            "AD", 36, true, "bigFont.fnt",
+            "GJ_button_01.png", 20.f, .6f
+        );
+    }
 
     auto const& t = T[
         std::min<size_t>(g_opts.theme, T.size() - 1)
@@ -687,7 +626,6 @@ static CCNode* themeCircle() {
     n->setContentSize({36, 36});
 
     auto d = CCDrawNode::create();
-
     d->drawDot({18, 18}, 18, t.col[1]);
     d->drawDot({18, 18}, 15, t.col[0]);
 
@@ -729,7 +667,13 @@ class $modify(AutoDecoUI, EditorUI) {
         });
 
         menu->addChild(btn);
-        this->addChild(menu, 100);
+
+        // Attach to the running editor scene, above editor controls.
+        auto scene = CCDirector::get()->getRunningScene();
+        if (scene)
+            scene->addChild(menu, 9999);
+        else
+            this->addChild(menu, 100);
 
         return true;
     }
