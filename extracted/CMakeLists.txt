@@ -21,4 +21,4 @@ CPMAddPackage(
 )
 target_link_libraries(${PROJECT_NAME} qjs)
 
-setupGeodeMod(${PROJECT_NAME})
+setup_geode_mod(${PROJECT_NAME})
